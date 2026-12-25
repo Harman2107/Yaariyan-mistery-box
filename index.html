@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -22,63 +21,35 @@ td,th{ border-bottom:1px solid #444; padding:6px; text-align:left; }
 <body>
 <h1>🎁 Yaariyan Group 🎁</h1>
 <h2 style="margin:0;">100 Mystery Box</h2>
-<p style="color:#bbb; font-size:13px;">Box kholne se pehle Naam puchega. Kya nikla, wo sirf tumko aur Admin ko dikhega.</p>
-
+<p style="color:#bbb; font-size:13px;">Har Box me Alag Gift Hai! 1 Box me hai JACKPOT</p>
 <div id="grid"></div>
-
 <div id="admin">
 <h3 style="margin:0; text-align:center;">🔒 Admin Panel</h3>
 <input type="password" id="pass" placeholder="Admin Password Daalo">
 <button onclick="checkAdmin()">Admin Panel Kholo</button>
 <div id="adminData" style="display:none;">
-<p><b>Password sahi hai. Sab Record:</b></p>
-<table><tr><th>Naam</th><th>Box</th><th>Kya Nikla</th></tr><tbody id="rows"></tbody></table>
-<button onclick="localStorage.clear(); location.reload();" style="background:#ff4444; color:#fff;">Sab Record Delete Karo</button>
+<p><b>Sab Record:</b></p>
+<table><tr><th>Naam</th><th>Box</th><th>Gift</th></tr><tbody id="rows"></tbody></table>
 </div>
 </div>
-
 <script>
-let jackpot = 42; // Jackpot wala box fix rakha hai, tu badal sakta hai 1-100 me
-let history = JSON.parse(localStorage.getItem('yaariyan_history') || '[]');
-let grid = document.getElementById('grid');
-
-for(let i=1;i<=100;i++){
-  let d = document.createElement('div');
-  d.className='box';
-  let old = history.find(h=>h.box==i);
-  if(old){
-    d.classList.add('opened');
-    d.innerHTML='<span>🔒</span><small>OPENED</small>';
-  } else {
-    d.innerHTML='<span>🎁</span><small>BOX '+i+'</small>';
-  }
-  d.onclick = function(){
-    if(old) { alert('Ye box '+old.name+' ne pehle hi khol diya hai.'); return; }
-    let name = prompt('Apna Naam Likho, tabhi box khulega:');
-    if(!name) return;
-    let result = (i===jackpot) ? '🏆 JACKPOT' : 'Try Again';
-    history.push({name:name, box:i, result:result});
-    localStorage.setItem('yaariyan_history', JSON.stringify(history));
-    d.classList.add('opened','mine');
-    d.innerHTML='<span>'+(i===jackpot?'🏆':'😢')+'</span><small>'+result+'</small>';
-    alert(name + ', Tumhara Box '+i+' khula! Andar hai: '+result);
-    location.reload();
-  };
-  grid.appendChild(d);
-}
-
-function checkAdmin(){
-  if(document.getElementById('pass').value === 'yaariyan123'){
-    document.getElementById('adminData').style.display='block';
-    let rows = document.getElementById('rows');
-    rows.innerHTML = history.length ? '' : '<tr><td colspan=3>Abhi koi box nahi khula</td></tr>';
-    history.forEach(h=>{
-      rows.innerHTML += '<tr><td>'+h.name+'</td><td>BOX '+h.box+'</td><td>'+h.result+'</td></tr>';
-    });
-  } else {
-    alert('Galat Password!');
-  }
-}
-</script>
-</body>
-</html>
+// --- YAHAN GIFT BADAL SAKTA HAI ---
+let jackpotBox = 42; // Jackpot wala box - tu badal sakta hai
+let jackpotGift = "🏆 JACKPOT - 500 Rs Cash / Special Prize";
+let gifts = [
+"🍫 Chocolate", "❤️ Shayari", "😎 Cool Sticker", "🎵 Song Dedicate", "📸 Photo Edit",
+"🍬 Toffee", "💌 Love Letter", "🎁 Chhota Gift", "😂 Funny Meme", "⭐ Star Member",
+"🍫 Dairy Milk", "🎧 Song Request", "💬 DP Comment", "🔥 Fire Shayari", "🧢 Cap",
+"🍕 Pizza Treat", "🥤 Cold Drink", "📱 Recharge 10 Rs", "🎮 Game Chance", "📖 Story",
+"🍫 KitKat", "💐 Phool", "🎨 Drawing", "🎤 Voice Note", "🏅 Badge",
+"🍩 Donut", "☕ Chai", "🥰 Hug", "😍 Crush Name", "🎬 Movie Suggest",
+"🍫 5 Star", "📷 Selfie Chance", "🎲 Lucky Number", "💎 Diamond", "🧸 Teddy",
+"🍿 Popcorn", "🎸 Guitar Song", "📚 Book", "✨ Shoutout", "🎁 Surprise",
+"🍫 Munch", "💖 Heart", "🎯 Target Gift", "🌹 Rose", "🎊 Party",
+"🍦 Ice Cream", "🥳 Celebration", "📞 Call", "🎁 Box Gift", "😇 Blessing",
+"🍫 Perk", "💫 Star", "🎁 Mystery Gift", "📝 Note", "🎈 Balloon",
+"🍬 Candy", "💌 Card", "🎁 Hamper", "🎵 Music", "📸 Pic",
+"🍫 Bournville", "💝 Gift Card", "🎁 Toy", "🎤 Singing", "🏆 Trophy",
+"🍕 Burger", "🥤 Shake", "📱 Status", "🎮 Ludo Game", "🎁 Parcel",
+"🍫 Snickers", "💐 Bouquet", "🎨 Sketch", "🎧 Playlist", "⭐ VIP",
+"🍩 Pastry", "☕ Coffee", "🥰 Love", "😍 DP
