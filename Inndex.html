@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yaariyan Group - 100 Mystery Box</title>
+<style>
+body{ background:#111; color:#fff; font-family:Arial; text-align:center; padding:15px; }
+#grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:12px; max-width:420px; margin:20px auto; }
+.box{ background:#fff; height:75px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; color:#000; border:3px solid #000; }
+.box small{ font-size:11px; font-weight:bold; }
+.box.opened{ background:#333; color:#fff; }
+.box.mine{ background:gold; color:#000; }
+#admin{ background:#222; padding:15px; border-radius:12px; max-width:420px; margin:20px auto; text-align:left; }
+input,button{ padding:10px; border-radius:8px; border:none; width:100%; margin-top:8px; box-sizing:border-box; }
+button{ background:#fff; font-weight:bold; cursor:pointer; }
+table{ width:100%; color:#fff; font-size:13px; border-collapse:collapse; margin-top:10px; }
+td,th{ border-bottom:1px solid #444; padding:6px; text-align:left; }
+</style>
+</head>
+<body>
+<h1>🎁 Yaariyan Group 🎁</h1>
+<h2 style="margin:0;">100 Mystery Box</h2>
+<p style="color:#bbb; font-size:13px;">Box kholne se pehle Naam puchega. Kya nikla, wo sirf tumko aur Admin ko dikhega.</p>
+
+<div id="grid"></div>
+
+<div id="admin">
+<h3 style="margin:0; text-align:center;">🔒 Admin Panel</h3>
+<input type="password" id="pass" placeholder="Admin Password Daalo">
+<button onclick="checkAdmin()">Admin Panel Kholo</button>
+<div id="adminData" style="display:none;">
+<p><b>Password sahi hai. Sab Record:</b></p>
+<table><tr><th>Naam</th><th>Box</th><th>Kya Nikla</th></tr><tbody id="rows"></tbody></table>
+<button onclick="localStorage.clear(); location.reload();" style="background:#ff4444; color:#fff;">Sab Record Delete Karo</button>
+</div>
+</div>
+
+<script>
+let jackpot = 42; // Jackpot wala box fix rakha hai, tu badal sakta hai 1-100 me
+let history = JSON.parse(localStorage.getItem('yaariyan_history') || '[]');
+let grid = document.getElementById('grid');
+
+for(let i=1;i<=100;i++){
+  let d = document.createElement('div');
+  d.className='box';
+  let old = history.find(h=>h.box==i);
+  if(old){
+    d.classList.add('opened');
+    d.innerHTML='<span>🔒</span><small>OPENED</small>';
+  } else {
+    d.innerHTML='<span>🎁</span><small>BOX '+i+'</small>';
+  }
+  d.onclick = function(){
+    if(old) { alert('Ye box '+old.name+' ne pehle hi khol diya hai.'); return; }
+    let name = prompt('Apna Naam Likho, tabhi box khulega:');
+    if(!name) return;
+    let result = (i===jackpot) ? '🏆 JACKPOT' : 'Try Again';
+    history.push({name:name, box:i, result:result});
+    localStorage.setItem('yaariyan_history', JSON.stringify(history));
+    d.classList.add('opened','mine');
+    d.innerHTML='<span>'+(i===jackpot?'🏆':'😢')+'</span><small>'+result+'</small>';
+    alert(name + ', Tumhara Box '+i+' khula! Andar hai: '+result);
+    location.reload();
+  };
+  grid.appendChild(d);
+}
+
+function checkAdmin(){
+  if(document.getElementById('pass').value === 'yaariyan123'){
+    document.getElementById('adminData').style.display='block';
+    let rows = document.getElementById('rows');
+    rows.innerHTML = history.length ? '' : '<tr><td colspan=3>Abhi koi box nahi khula</td></tr>';
+    history.forEach(h=>{
+      rows.innerHTML += '<tr><td>'+h.name+'</td><td>BOX '+h.box+'</td><td>'+h.result+'</td></tr>';
+    });
+  } else {
+    alert('Galat Password!');
+  }
+}
+</script>
+</body>
+</html>
