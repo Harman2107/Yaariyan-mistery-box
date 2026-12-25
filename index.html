@@ -15,20 +15,31 @@ input,button{ padding:10px; border-radius:8px; border:none; width:100%; margin-t
 button{ background:#fff; font-weight:bold; cursor:pointer; }
 table{ width:100%; color:#fff; font-size:13px; border-collapse:collapse; margin-top:10px; }
 td,th{ border-bottom:1px solid #444; padding:6px; text-align:left; }
+.giftInput{ padding:6px; font-size:13px; margin:0; }
 </style>
 </head>
 <body>
 <h1>🎁 Yaariyan Group 🎁</h1>
 <h2 style="margin:0;">100 Mystery Box</h2>
-<p style="color:#bbb; font-size:13px;">Har Box me Alag Gift Hai! 1 Box me hai JACKPOT - Record Online Save Hoga</p>
+<p style="color:#bbb; font-size:13px;">Har Box me Alag Gift Hai! 1 Box me hai JACKPOT</p>
 <div id="grid"></div>
 <div id="admin">
 <h3 style="margin:0; text-align:center;">🔒 Admin Panel</h3>
 <input type="password" id="pass" placeholder="Admin Password Daalo">
 <button onclick="checkAdmin()">Admin Panel Kholo</button>
 <div id="adminData" style="display:none;">
+<h4 style="text-align:center; margin-bottom:0;">📋 Opened Record</h4>
 <table><tr><th>Naam</th><th>Box</th><th>Gift</th></tr><tbody id="rows"></tbody></table>
 <button onclick="if(confirm('Sab record delete karna hai?')){ db.ref('opened').remove(); }" style="background:#ff4444; color:#fff;">Sab Record Delete Karo</button>
+
+<h4 style="text-align:center;">🎁 Gifts Change Karo</h4>
+<p style="font-size:12px; color:#bbb; text-align:center;">Yahi se gift badlo, Save dabate hi sabke phone me update ho jayega</p>
+<label style="font-size:13px;">Jackpot Box Number (1-100)</label>
+<input type="number" id="jackpotBoxInput" min="1" max="100">
+<label style="font-size:13px;">Jackpot Gift</label>
+<input type="text" id="jackpotGiftInput">
+<table><tr><th>Box</th><th>Gift</th></tr><tbody id="giftRows"></tbody></table>
+<button onclick="saveGifts()" style="background:#00c853; color:#fff; margin-top:10px;">✅ Saare Gifts Save Karo</button>
 </div>
 </div>
 
@@ -48,9 +59,7 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 let db = firebase.database();
 
-let jackpotBox = 42;
-let jackpotGift = "🏆 JACKPOT - 500 Rs Cash Prize";
-let gifts = [
+let defaultGifts = [
 "🍫 Chocolate", "❤️ Shayari", "😎 Cool Sticker", "🎵 Song Dedicate", "📸 Photo Edit",
 "🍬 Toffee", "💌 Love Letter", "🎁 Chhota Gift", "😂 Funny Meme", "⭐ Star Member",
 "🍫 Dairy Milk", "🎧 Song Request", "💬 DP Comment", "🔥 Fire Shayari", "🧢 Cap",
@@ -73,12 +82,28 @@ let gifts = [
 "🎁 Santa Gift", "❄️ Winter Gift", "🎅 Secret Santa", "🎄 Tree Gift", "✨ New Year Gift"
 ];
 
-let grid = document.getElementById('grid');
+let gifts = [...defaultGifts];
+let jackpotBox = 42;
+let jackpotGift = "🏆 JACKPOT - 500 Rs Cash Prize";
 let openedData = {};
+let grid = document.getElementById('grid');
+
+db.ref('settings').on('value', (snap)=>{
+  let s = snap.val();
+  if(s){
+    if(s.gifts && s.gifts.length===100) gifts = s.gifts;
+    if(s.jackpotBox) jackpotBox = parseInt(s.jackpotBox);
+    if(s.jackpotGift) jackpotGift = s.jackpotGift;
+  }
+  renderBoxes();
+  if(document.getElementById('adminData').style.display==='block') renderGiftEditor();
+});
 db.ref('opened').on('value', (snap)=>{
   openedData = snap.val() || {};
   renderBoxes();
+  if(document.getElementById('adminData').style.display==='block') renderRecords();
 });
+
 function renderBoxes(){
   grid.innerHTML='';
   for(let i=1;i<=100;i++){
@@ -98,16 +123,43 @@ function renderBoxes(){
     grid.appendChild(d);
   }
 }
+function renderRecords(){
+  let rows = document.getElementById('rows');
+  rows.innerHTML='';
+  Object.values(openedData).forEach(h=>{
+    rows.innerHTML += '<tr><td>'+h.name+'</td><td>BOX '+h.box+'</td><td>'+h.result+'</td></tr>';
+  });
+  if(!Object.keys(openedData).length) rows.innerHTML='<tr><td colspan=3>Abhi koi box nahi khula</td></tr>';
+}
+function renderGiftEditor(){
+  document.getElementById('jackpotBoxInput').value = jackpotBox;
+  document.getElementById('jackpotGiftInput').value = jackpotGift;
+  let gr = document.getElementById('giftRows');
+  gr.innerHTML='';
+  for(let i=1;i<=100;i++){
+    let g = (i===jackpotBox) ? jackpotGift + ' (JACKPOT)' : gifts[i-1];
+    // jackpot wale box ka gift alag se upar wale input se chalega, isliye yaha bhi dikha dete hai
+    let val = (i===jackpotBox) ? jackpotGift : gifts[i-1];
+    gr.innerHTML += '<tr><td>BOX '+i+'</td><td><input class="giftInput" id="gift_'+i+'" value="'+val.replace(/"/g,'&quot;')+'"></td></tr>';
+  }
+}
 function checkAdmin(){
-  if(document.getElementById('pass').value === '1234abc'){
+  if(document.getElementById('pass').value === 'yaariyan123'){
     document.getElementById('adminData').style.display='block';
-    let rows = document.getElementById('rows');
-    rows.innerHTML='';
-    Object.values(openedData).forEach(h=>{
-      rows.innerHTML += '<tr><td>'+h.name+'</td><td>BOX '+h.box+'</td><td>'+h.result+'</td></tr>';
-    });
-    if(!Object.keys(openedData).length) rows.innerHTML='<tr><td colspan=3>Abhi koi box nahi khula</td></tr>';
+    renderRecords();
+    renderGiftEditor();
   } else { alert('Galat Password!'); }
+}
+function saveGifts(){
+  let newGifts = [];
+  for(let i=1;i<=100;i++){
+    newGifts.push(document.getElementById('gift_'+i).value || defaultGifts[i-1]);
+  }
+  let newJackpotBox = parseInt(document.getElementById('jackpotBoxInput').value) || 42;
+  let newJackpotGift = document.getElementById('jackpotGiftInput').value || jackpotGift;
+  db.ref('settings').set({gifts:newGifts, jackpotBox:newJackpotBox, jackpotGift:newJackpotGift}).then(()=>{
+    alert('Ho gaya! Saare gifts save ho gaye ✅');
+  });
 }
 </script>
 </body>
